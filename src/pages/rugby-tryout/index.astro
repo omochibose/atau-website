@@ -4,7 +4,7 @@ import HeroPitch from '../../components/tryout/HeroPitch.astro';
 import CtaButton from '../../components/tryout/CtaButton.astro';
 
 /**
- * 変わりやすい値はここにまとめる。【要確定】の値は確定したらここを差し替える。
+ * 変わりやすい値はここにまとめる。
  */
 const TRYOUT = {
   formUrl: 'https://forms.gle/CiY553dkFJWwwypWA',
@@ -21,7 +21,7 @@ const TRYOUT = {
   fee: '10,000円程度（暫定）。宿泊費1泊分・スポーツ保険料を含みます。',
   entryStart: '2027年1月末開始予定',
   resultNotice: '2027年2月中旬目処',
-  reportTiming: '開催後にデータを集計しお届け', // 【要確定】
+  reportTiming: '開催後にデータを集計しお届け',
   organizer: 'ATAU Digital Design 合同会社',
   contactUrl: '/contact',
   sponsorContactUrl: `/contact?prefill=${encodeURIComponent('ラグビー合同トライアウトの協賛について')}`,
@@ -43,7 +43,7 @@ const NAV = [
 
 const pageTitle = `${TRYOUT.edition} ラグビー合同トライアウト（2027年3月・関東）｜仮登録受付中`;
 const pageDescription =
-  '卒業後のチームが決まっていない大学生ラガーマンへ。チーム、企業にあなたを見てもらう2日間。2027年3月、関東で開催予定。現在、仮登録を受け付けています。';
+  '卒業後もラグビーを続けたい、ラグビーを就職に繋げたい大学生ラガーマンへ。チーム・企業にあなたを見てもらう2日間。2027年3月、関東で開催予定。現在、仮登録を受け付けています。';
 
 const concepts = [
   {
@@ -68,7 +68,7 @@ const programs = [
   {
     no: '01',
     title: 'スキルテスト',
-    body: 'スプリントやフィジカルなどを測定し、客観的な数値として記録します。', // 【要確定：測定項目】
+    body: 'スプリントやフィジカルなどを測定し、客観的な数値として記録します。',
   },
   { no: '02', title: '試合', body: '参加者を2チームに分け、全員に公平な出場機会を用意します。' },
   {
@@ -128,7 +128,6 @@ const faqs = [
   },
   {
     q: 'スタッフとして参加することはできますか？',
-    // 【要確定】
     a: '運営スタッフ（撮影・データ集計・会場運営など）も募集する予定です。関心のある方はお問い合わせフォームからご連絡ください。',
     link: { href: TRYOUT.contactUrl, label: 'お問い合わせフォーム' },
   },
@@ -138,8 +137,7 @@ const faqs = [
   },
   {
     q: '所属大学のラグビー部に伝える必要はありますか？',
-    // 【要確定：了承を必須にするか】
-    a: '参加の前に、所属ラグビー部の指導者へご相談いただくことをおすすめします。',
+    a: '参加にあたっては、原則として所属ラグビー部の責任者の意向を尊重します。事前に指導者へご相談のうえ、お申し込みください。',
   },
   {
     q: 'けがをしていても参加できますか？',
@@ -238,7 +236,7 @@ const faqs = [
           <CtaButton href={TRYOUT.formUrl} position="hero" size="lg">
             仮登録する（{TRYOUT.formMinutes}・無料）
           </CtaButton>
-          <a href="#message" class="tr-textlink">トライアウトの詳細を見る ↓</a>
+          <a href="#intent" class="tr-textlink">トライアウトの詳細を見る ↓</a>
         </div>
       </div>
     </div>
