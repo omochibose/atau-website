@@ -1,0 +1,315 @@
+---
+/**
+ * ラグビー合同トライアウトLP の HERO イラスト（装飾・インラインSVG）。
+ *
+ * 構図：グラウンドの低い位置からゴールポストを見上げる。手前左に大きなH型ポスト、
+ * 奥にスタンドのシルエット。白い空・薄いグレーのスタンド・赤いグラウンド。
+ *
+ * 初期状態は「最終フレーム」で描画し、<html> に .tr-anim があるときだけ
+ * CSSアニメーションで約1.3秒のシーケンス（グラウンド→ライン→ポスト）を再生する。
+ *
+ * variant:
+ *  - wide   … PC。viewBox 1440×800。ポストは左、テキストは右側の空の上
+ *  - narrow … スマホ・タブレット。viewBox 1000×400。ポストは中央（表示域は中央 約430 幅）
+ */
+interface Props {
+  variant: 'wide' | 'narrow';
+  class?: string;
+}
+
+const { variant, class: className } = Astro.props;
+
+type Pt = [number, number];
+type Upright = { base: Pt; top: Pt; wBase: number; wTop: number };
+/** base[0] は使わない（x は支柱の軸から求める）。base[1] がパッドの根元の y */
+type Pad = { base: Pt; h: number; wBase: number; wTop: number };
+
+type Geometry = {
+  W: number;
+  H: number;
+  /** スタンドのシルエット（多角形） */
+  stands: Pt[];
+  /** グラウンド上端（左端・右端の y。わずかに傾ける） */
+  groundL: number;
+  groundR: number;
+  /** トライライン（左端・右端の y） */
+  tryL: number;
+  tryR: number;
+  /** 奥のライン（左端・右端の y） */
+  farL: number;
+  farR: number;
+  uprights: [Upright, Upright];
+  crossbar: [Pt, Pt];
+  barW: number;
+  pads: [Pad, Pad];
+  /** パッドの根元から落ちる影の向き */
+  shadow: Pt;
+  lineW: number;
+};
+
+const GEOMETRY: Record<Props['variant'], Geometry> = {
+  wide: {
+    W: 1440,
+    H: 800,
+    stands: [
+      [-20, 300],
+      [660, 572],
+      [648, 598],
+      [1196, 566],
+      [1178, 548],
+      [1460, 380],
+      [1460, 700],
+      [-20, 700],
+    ],
+    groundL: 676,
+    groundR: 640,
+    tryL: 716,
+    tryR: 756,
+    farL: 690,
+    farR: 664,
+    uprights: [
+      { base: [318, 640], top: [404, 168], wBase: 15, wTop: 7 },
+      { base: [578, 590], top: [586, 128], wBase: 17, wTop: 8 },
+    ],
+    crossbar: [
+      [343, 526],
+      [582, 478],
+    ],
+    barW: 12,
+    pads: [
+      { base: [306, 722], h: 94, wBase: 44, wTop: 30 },
+      { base: [577, 734], h: 160, wBase: 52, wTop: 38 },
+    ],
+    shadow: [150, 70],
+    lineW: 4,
+  },
+  narrow: {
+    W: 1000,
+    H: 400,
+    stands: [
+      [-20, 36],
+      [470, 290],
+      [464, 304],
+      [640, 296],
+      [632, 286],
+      [1020, 18],
+      [1020, 360],
+      [-20, 360],
+    ],
+    groundL: 338,
+    groundR: 326,
+    tryL: 360,
+    tryR: 372,
+    farL: 346,
+    farR: 336,
+    uprights: [
+      { base: [414, 320], top: [446, 40], wBase: 9, wTop: 4 },
+      { base: [566, 296], top: [570, 14], wBase: 10, wTop: 5 },
+    ],
+    crossbar: [
+      [424, 234],
+      [568, 206],
+    ],
+    barW: 7,
+    pads: [
+      { base: [408, 368], h: 52, wBase: 26, wTop: 18 },
+      { base: [566, 376], h: 88, wBase: 30, wTop: 22 },
+    ],
+    shadow: [80, 30],
+    lineW: 2.5,
+  },
+};
+
+const g = GEOMETRY[variant];
+const pts = (list: Pt[]) => list.map((p) => p.join(',')).join(' ');
+
+/** 根元が太く上が細い支柱 */
+const uprightPoly = (u: Upright) =>
+  pts([
+    [u.base[0] - u.wBase / 2, u.base[1]],
+    [u.base[0] + u.wBase / 2, u.base[1]],
+    [u.top[0] + u.wTop / 2, u.top[1]],
+    [u.top[0] - u.wTop / 2, u.top[1]],
+  ]);
+
+/** 支柱の軸（中心線）が高さ y で通る x。パッドと影はこの延長線上に置く */
+const axisX = (u: Upright, y: number) =>
+  u.base[0] + ((u.top[0] - u.base[0]) * (u.base[1] - y)) / (u.base[1] - u.top[1]);
+
+/** 根元が広い台形のパッド（支柱の軸に沿って傾ける） */
+const padPoly = (p: Pad, u: Upright) => {
+  const yb = p.base[1];
+  const yt = yb - p.h;
+  const xb = axisX(u, yb);
+  const xt = axisX(u, yt);
+  return pts([
+    [xb - p.wBase / 2, yb],
+    [xb + p.wBase / 2, yb],
+    [xt + p.wTop / 2, yt],
+    [xt - p.wTop / 2, yt],
+  ]);
+};
+
+/** パッドの根元から地面に落ちる影 */
+const shadowPoly = (p: Pad, u: Upright) => {
+  const [sx, sy] = g.shadow;
+  const yb = p.base[1];
+  const xb = axisX(u, yb);
+  return pts([
+    [xb - p.wBase / 2, yb],
+    [xb + p.wBase / 2, yb],
+    [xb + p.wBase / 2 + sx, yb + sy],
+    [xb - p.wBase / 2 + sx * 0.8, yb + sy],
+  ]);
+};
+
+const groundTop = Math.min(g.groundL, g.groundR);
+const groundDepth = g.H - groundTop;
+const crossMid = (g.crossbar[0][0] + g.crossbar[1][0]) / 2;
+const crossMidY = (g.crossbar[0][1] + g.crossbar[1][1]) / 2;
+const groundPath = `M -20 ${g.groundL} L ${g.W + 20} ${g.groundR} L ${g.W + 20} ${g.H + 20} L -20 ${g.H + 20} Z`;
+---
+
+<svg
+  class:list={['tr-pitch', `tr-pitch--${variant}`, className]}
+  viewBox={`0 0 ${g.W} ${g.H}`}
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+  focusable="false"
+  data-tr-pitch={variant}
+  style={`--rise:${groundDepth}px;`}
+>
+  <!-- スタンドのシルエット -->
+  <polygon class="tr-stands" points={pts(g.stands)} fill="var(--tr-hero-stand)" />
+
+  <!-- 1. グラウンド -->
+  <g class="tr-ground">
+    <path d={groundPath} fill="var(--tr-hero-ground)" />
+  </g>
+
+  <!-- 2. グラウンドのライン（白 60%）：手前→奥の順に引く -->
+  <g class="tr-lines" stroke="var(--tr-hero-line)" stroke-width={g.lineW} fill="none">
+    <path class="tr-line" d={`M -20 ${g.tryL} L ${g.W + 20} ${g.tryR}`} pathLength="1" style="--d:0s" />
+    <path class="tr-line" d={`M -20 ${g.farL} L ${g.W + 20} ${g.farR}`} pathLength="1" style="--d:0.18s" />
+  </g>
+
+  <!-- ポストの影 -->
+  <g class="tr-shadow" fill="var(--tr-hero-ground-deep)">
+    {g.pads.map((p, i) => <polygon points={shadowPoly(p, g.uprights[i])} />)}
+  </g>
+
+  <!-- 3. ゴールポスト -->
+  <g class="tr-posts" fill="var(--tr-hero-post)">
+    {
+      g.uprights.map((u) => (
+        <polygon
+          class="tr-upright"
+          points={uprightPoly(u)}
+          style={`transform-origin:${u.base[0]}px ${u.base[1]}px`}
+        />
+      ))
+    }
+    <line
+      class="tr-crossbar"
+      x1={g.crossbar[0][0]}
+      y1={g.crossbar[0][1]}
+      x2={g.crossbar[1][0]}
+      y2={g.crossbar[1][1]}
+      stroke="var(--tr-hero-post)"
+      stroke-width={g.barW}
+      style={`transform-origin:${crossMid}px ${crossMidY}px`}
+    />
+  </g>
+  <g
+    class="tr-pads"
+    fill="var(--tr-hero-pad)"
+    stroke="var(--tr-hero-pad-line)"
+    stroke-width={g.lineW * 0.75}
+    stroke-linejoin="round"
+  >
+    {g.pads.map((p, i) => <polygon points={padPoly(p, g.uprights[i])} />)}
+  </g>
+</svg>
+
+<style>
+  .tr-pitch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .tr-pitch :global(*) {
+    transform-box: view-box;
+  }
+
+  /* ---- 再生シーケンス（.tr-anim があるときだけ）---- */
+  :global(.tr-anim) .tr-ground {
+    animation: tr-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0s both;
+  }
+  :global(.tr-anim) .tr-stands {
+    animation: tr-fade 0.6s ease-out 0.1s both;
+  }
+  :global(.tr-anim) .tr-line {
+    stroke-dasharray: 1;
+    animation: tr-draw 0.6s cubic-bezier(0.4, 0, 0.2, 1) calc(0.3s + var(--d, 0s)) both;
+  }
+  :global(.tr-anim) .tr-upright {
+    animation: tr-grow-y 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
+  }
+  :global(.tr-anim) .tr-crossbar {
+    animation: tr-grow-x 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+  }
+  :global(.tr-anim) .tr-pads {
+    animation: tr-fade 0.3s ease-out 0.6s both;
+  }
+  :global(.tr-anim) .tr-shadow {
+    animation: tr-fade 0.5s ease-out 0.8s both;
+  }
+
+  @keyframes tr-rise {
+    from {
+      transform: translateY(var(--rise));
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes tr-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes tr-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes tr-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes tr-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tr-pitch :global(*) {
+      animation: none !important;
+    }
+  }
+</style>

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* 独自CSSで組んだLPはTailwindのスキャン対象外（共通CSSに不要なユーティリティを生成しない） */
+@source not "../pages/rugby-tryout";
+@source not "../components/tryout";
+@source not "../layouts/LandingLayout.astro";
+
 @theme {
   /* Layout — ヘッダー・本文・フッターで共通のコンテンツ幅 */
   --page-max: 80rem;

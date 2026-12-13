@@ -29,7 +29,7 @@ const OUTPUT_PATH = join(__dirname, '..', 'src', 'data', 'site-embeddings.json')
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 // チャットボットに検索させたい固定ページ。新しいページを対象に加えたい場合はここにslugを足すだけでよい。
-const STATIC_PAGE_SLUGS = ['about', 'business', 'showcase', 'contact'];
+const STATIC_PAGE_SLUGS = ['about', 'business', 'showcase', 'contact', 'rugby-tryout'];
 const EMBEDDING_MODEL = 'gemini-embedding-001';
 const REQUEST_INTERVAL_MS = 100;
 const FAILURE_RATE_LIMIT = 0.5; // これを超える失敗率でビルドを失敗させる

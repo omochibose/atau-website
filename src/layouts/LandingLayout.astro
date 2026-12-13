@@ -1,0 +1,45 @@
+---
+/**
+ * 独自トーンのLP用レイアウト。
+ * サイト共通の Header / Footer / ChatWidget は含めない。<head> は SiteHead を共有する。
+ * フォントは各LPが head スロットで読み込む。
+ */
+import SiteHead from '../components/SiteHead.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** <title> にそのまま入る完成形のタイトル（" | ATAU" は付けない） */
+  title: string;
+  description: string;
+  ogImage?: string;
+  ogSiteName?: string;
+  bodyClass?: string;
+}
+
+const { title, description, ogImage, ogSiteName = 'ATAU Digital Design', bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <SiteHead pageTitle={title} {description} {ogImage} {ogSiteName}>
+      <slot name="head" />
+    </SiteHead>
+  </head>
+  <body class:list={['landing', bodyClass]}>
+    <slot name="before-main" />
+    <main>
+      <slot />
+    </main>
+    <slot name="after-main" />
+  </body>
+</html>
+
+<style is:global>
+  /* global.css の左端スクロールインジケーターはLPでは使わない */
+  body.landing::before,
+  body.landing::after {
+    content: none;
+    display: none;
+  }
+</style>

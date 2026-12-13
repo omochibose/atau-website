@@ -1,0 +1,1716 @@
+---
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import HeroPitch from '../../components/tryout/HeroPitch.astro';
+import CtaButton from '../../components/tryout/CtaButton.astro';
+
+/**
+ * 変わりやすい値はここにまとめる。【要確定】の値は確定したらここを差し替える。
+ */
+const TRYOUT = {
+  formUrl: 'https://forms.gle/CiY553dkFJWwwypWA',
+  formMinutes: '約3分',
+  edition: '第一回',
+  year: 2027,
+  period: '2027年3月（予定）',
+  days: '2日間（1泊2日）',
+  venue: '関東エリア',
+  venueDetail: '関東エリア（決まり次第発表）',
+  target: '2028年3月卒業見込みの大学生',
+  targetDetail: '2028年3月卒業見込みの大学生（2026年度の大学3年生）',
+  capacity: '50名（ポジションごとに定員あり）',
+  fee: '10,000円程度（暫定）。宿泊費1泊分・スポーツ保険料を含みます。',
+  entryStart: '2027年1月末開始予定',
+  resultNotice: '2027年2月中旬目処',
+  reportTiming: '開催後にデータを集計しお届け', // 【要確定】
+  organizer: 'ATAU Digital Design 合同会社',
+  contactUrl: '/contact',
+  sponsorContactUrl: `/contact?prefill=${encodeURIComponent('ラグビー合同トライアウトの協賛について')}`,
+  privacyUrl: '/privacy',
+} as const;
+
+/** ヘッダーのメニュー。primary はPCのバーに常時表示、それ以外はスマホのメニューにだけ出す */
+const NAV = [
+  { href: '#intent', label: '開催への想い', primary: true },
+  { href: '#message', label: 'メッセージ', primary: false },
+  { href: '#concept', label: 'コンセプト', primary: true },
+  { href: '#program', label: '当日の内容', primary: true },
+  { href: '#benefits', label: '得られるもの', primary: true },
+  { href: '#partners', label: '参加チーム・企業', primary: false },
+  { href: '#outline', label: '開催概要', primary: true },
+  { href: '#flow', label: 'エントリー', primary: true },
+  { href: '#faq', label: 'FAQ', primary: true },
+];
+
+const pageTitle = `${TRYOUT.edition} ラグビー合同トライアウト（2027年3月・関東）｜仮登録受付中`;
+const pageDescription =
+  '卒業後のチームが決まっていない大学生ラガーマンへ。チーム、企業にあなたを見てもらう2日間。2027年3月、関東で開催予定。現在、仮登録を受け付けています。';
+
+const concepts = [
+  {
+    title: '参加チーム',
+    body: 'リーグワン、トップイーストのチームスタッフが、スキルテストと試合を通じてあなたを直接評価します。',
+  },
+  {
+    title: 'データアナリスト',
+    body: 'ラグビーのデータを扱うプロが、スキルテストの結果とスタッツから定量的なレポートを作成します。',
+  },
+  {
+    title: 'ラグビーエージェント',
+    body: 'プロ選手の評価・交渉に携わるエージェントが、市場から見たあなたの現在地を伝えます。',
+  },
+  {
+    title: '企業',
+    body: '社員選手やラグビー以外のキャリアの視点から、あなたの強みを評価します。',
+  },
+];
+
+const programs = [
+  {
+    no: '01',
+    title: 'スキルテスト',
+    body: 'スプリントやフィジカルなどを測定し、客観的な数値として記録します。', // 【要確定：測定項目】
+  },
+  { no: '02', title: '試合', body: '参加者を2チームに分け、全員に公平な出場機会を用意します。' },
+  {
+    no: '03',
+    title: 'チーム・企業紹介',
+    body: '参加チーム・企業が、環境や働き方、求める人物像を紹介します。',
+  },
+  {
+    no: '04',
+    title: '交流会',
+    body: 'チーム・企業の担当者と直接話し、進路を考える情報を得られます。',
+  },
+];
+
+const outline = [
+  { th: '開催時期', td: TRYOUT.period },
+  { th: '期間', td: TRYOUT.days },
+  { th: '会場', td: TRYOUT.venueDetail },
+  { th: '対象者', td: TRYOUT.targetDetail },
+  { th: '定員', td: TRYOUT.capacity },
+  { th: 'エントリー費用', td: TRYOUT.fee },
+  { th: '主催', td: TRYOUT.organizer },
+];
+
+const steps = [
+  {
+    title: '仮登録',
+    tag: '受付中',
+    active: true,
+    body: 'アンケートに答えて仮登録すると、エントリー開始のお知らせが届きます。',
+  },
+  {
+    title: '正式エントリー',
+    tag: TRYOUT.entryStart,
+    body: '仮登録者には優先受付のご案内をお送りします。',
+  },
+  {
+    title: '受付確認',
+    tag: '先着順',
+    body: '対象条件と記入内容を確認し、先着順に受け付けます。ポジションごとの定員に達し次第、締め切ります。',
+  },
+  {
+    title: '参加決定のご連絡',
+    tag: TRYOUT.resultNotice,
+    body: '参加の可否と当日のご案内をお送りします。',
+  },
+];
+
+const faqs = [
+  {
+    q: '私の実力で通用するか不安です',
+    a: '不安な方にこそ参加してほしいと考えています。このトライアウトは合否を決めるだけの場ではなく、自分の現在地を知るための場です。参加者全員に評価レポートをお渡しするので、結果にかかわらず、今後の練習や進路選択に活かせます。',
+  },
+  {
+    q: 'ラグビーを続けるより就職を考えているのですが、参加できますか？',
+    a: '参加できます。企業から見た評価のフィードバックや、担当者と直接話せる交流会を用意しています。社員選手として仕事とラグビーを両立する道も含めて、「プロ選手」以外の選択肢を知る場として活用してください。',
+  },
+  {
+    q: 'スタッフとして参加することはできますか？',
+    // 【要確定】
+    a: '運営スタッフ（撮影・データ集計・会場運営など）も募集する予定です。関心のある方はお問い合わせフォームからご連絡ください。',
+    link: { href: TRYOUT.contactUrl, label: 'お問い合わせフォーム' },
+  },
+  {
+    q: '受付の可否はどのように決まりますか？',
+    a: '対象条件と記入内容を確認したうえで、先着順に受け付けます。試合を成立させるため、ポジションごとに定員を設けています。',
+  },
+  {
+    q: '所属大学のラグビー部に伝える必要はありますか？',
+    // 【要確定：了承を必須にするか】
+    a: '参加の前に、所属ラグビー部の指導者へご相談いただくことをおすすめします。',
+  },
+  {
+    q: 'けがをしていても参加できますか？',
+    a: '試合とスキルテストに参加できる状態であることが条件です。エントリー時に、現在のけがの状況を申告していただきます。',
+  },
+  {
+    q: '対象学年以外でも参加できますか？',
+    a: '第一回は、2028年3月卒業見込みの方を対象としています。ほかの学年の方は、仮登録のアンケートで関心をお寄せいただければ、今後の開催の参考にします。',
+  },
+];
+---
+
+<LandingLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="/og-rugby-tryout.png"
+  bodyClass="tr-page"
+>
+  <Fragment slot="head">
+    <script is:inline>
+      // アニメーションは JS が動き、かつ動きを減らす設定でない場合だけ有効にする
+      (function () {
+        var c = document.documentElement.classList;
+        c.add('tr-js');
+        if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('tr-anim');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </Fragment>
+
+  <!-- 0. 上部バー（浮いたピル型） -->
+  <header class="tr-bar" slot="before-main">
+    <div class="tr-bar__inner">
+      <a href="#top" class="tr-bar__title"><span class="tr-bar__long">ラグビー</span>合同トライアウト {TRYOUT.year}</a>
+      <nav class="tr-nav" aria-label="ページ内メニュー">
+        <ul>
+          {
+            NAV.filter((n) => n.primary).map((n) => (
+              <li>
+                <a href={n.href} data-tr-nav>
+                  {n.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="tr-bar__end">
+        <CtaButton href={TRYOUT.formUrl} position="header" variant="outline" size="sm">仮登録する</CtaButton>
+        <!-- スマホ・狭い画面用メニュー（details なのでJSなしでも開閉できる） -->
+        <details class="tr-menu" data-tr-menu>
+          <summary aria-label="メニュー">
+            <span class="tr-menu__icon" aria-hidden="true"></span>
+          </summary>
+          <nav class="tr-menu__panel" aria-label="ページ内メニュー（全項目）">
+            <ul>
+              {
+                NAV.map((n) => (
+                  <li>
+                    <a href={n.href} data-tr-nav>
+                      {n.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HERO -->
+  <section class="tr-hero" id="top" aria-labelledby="tr-hero-title">
+    <div class="tr-hero__art tr-hero__art--wide">
+      <HeroPitch variant="wide" />
+    </div>
+    <div class="tr-hero__inner">
+      <div class="tr-hero__text">
+        <p class="tr-eyebrow tr-rv" style="--i:0">
+          <span>{TRYOUT.edition} ラグビー合同トライアウト 開催</span>
+        </p>
+        <h1 class="tr-hero__title" id="tr-hero-title">
+          <span class="tr-rv" style="--i:1"><span>ラグビーを</span></span>
+          <span class="tr-rv" style="--i:2"><span>次の進路へ</span></span>
+        </h1>
+        <p class="tr-hero__lead tr-rv" style="--i:2">
+          <span>卒業後もラグビーを続けたい、ラグビーを就職に繋げたい大学生ラガーマンへ。<br class="tr-br-md" />チーム、企業にあなたを見てもらう2日間に参加しよう。</span>
+        </p>
+        <div class="tr-hero__actions tr-late">
+          <CtaButton href={TRYOUT.formUrl} position="hero" size="lg">
+            仮登録する（{TRYOUT.formMinutes}・無料）
+          </CtaButton>
+          <a href="#message" class="tr-textlink">トライアウトの詳細を見る ↓</a>
+        </div>
+      </div>
+    </div>
+    <dl class="tr-hero__info tr-late">
+      <div><dt>開催</dt><dd>{TRYOUT.period}</dd></div>
+      <div><dt>会場</dt><dd>{TRYOUT.venue}</dd></div>
+      <div><dt>対象</dt><dd>{TRYOUT.target}</dd></div>
+    </dl>
+    <div class="tr-hero__art tr-hero__art--narrow">
+      <HeroPitch variant="narrow" />
+    </div>
+  </section>
+
+  <!-- 2. 開催への想い -->
+  <section class="tr-sec tr-sec--cream" id="intent" aria-labelledby="tr-intent-title">
+    <div class="tr-wrap tr-intent">
+      <p class="tr-eyebrow">Why we host</p>
+      <h2 class="tr-h2 tr-h2--md" id="tr-intent-title">
+        積み上げてきたラグビーが、<br class="tr-br-md" /><span class="tr-nw">もっと評価される場を</span>
+      </h2>
+      <div class="tr-body tr-letter">
+        <p class="tr-lead">
+          これまで真剣に取り組んできたラグビーを、卒業とともに終わらせてほしくない。その経験と努力を次の進路へ繋げられる場をつくりたいと考え、この合同トライアウトを企画しました。
+        </p>
+        <p>
+          ひと口にラグビー選手といっても、プロ選手・社員選手など、昨今の日本ラグビーにおいてその形態はさまざま。求められる資質もそれぞれ異なるのに、それらを統合的に評価してもらえる場は限られています。
+        </p>
+        <p>
+          また、選手として競技を続けることだけが答えではありません。ラグビーで培ったあなたの力を求める企業からのオファーで、次なる活躍の道が開けるかもしれません。
+        </p>
+        <p>
+          あなたがもっとも輝ける進路を、自分の手で選ぶための2日間に。私たちはそのための場を、全力で用意します。
+        </p>
+        <p class="tr-letter__sign">
+          <span class="tr-letter__org">主催 {TRYOUT.organizer}</span>
+          <span class="tr-letter__name">代表　井上 景太</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. メッセージ -->
+  <section class="tr-sec tr-sec--paper" id="message" aria-labelledby="tr-message-title">
+    <div class="tr-wrap tr-split tr-split--center">
+      <div>
+        <p class="tr-eyebrow">Why tryout</p>
+        <h2 class="tr-h2 tr-h2--md" id="tr-message-title">
+          足りないのは、<br />実力ではなく<br /><span class="tr-nw">「実力を示す機会」</span><br />かもしれない。
+        </h2>
+      </div>
+      <div class="tr-body">
+        <p class="tr-lead">
+          卒業後の進路について、「チームから声がかかっていない」という理由で、ラグビーを諦めようとしていませんか。
+        </p>
+        <p>
+          合同トライアウトは、あなたの能力と可能性を参加チーム・企業に直接見てもらう場です。2日間を通して、試合でのプレーだけでなく、これまで評価されにくかった人間性やリーダーシップ、ラグビーへの情熱もアピールできます。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. コンセプト -->
+  <section class="tr-sec tr-sec--cream" id="concept" aria-labelledby="tr-concept-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">Concept</p>
+        <h2 class="tr-h2" id="tr-concept-title">あなたを評価する様々な視点</h2>
+        <p class="tr-side">
+          チームはあなたをどう評価するのか。あなたの現在地はどこにあるのか。参加チームからの評価やオファーに加えて、異なる立場の専門家からフィードバックを受けられます。
+        </p>
+      </div>
+      <div class="tr-body">
+        <ul class="tr-cards tr-cards--2 tr-cards--compact">
+          {
+            concepts.map((c, i) => (
+              <li class="tr-card">
+                <span class="tr-card__no">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="tr-card__title">{c.title}</h3>
+                <p>{c.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="tr-after">
+          「プロ選手」以外にも選択肢はたくさんあります。あなたがもっとも輝ける進路を選ぶための情報を、2日間で得られます。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 実施内容 -->
+  <section class="tr-sec tr-sec--paper" id="program" aria-labelledby="tr-program-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">Program</p>
+        <h2 class="tr-h2" id="tr-program-title">当日の内容</h2>
+        <p class="tr-side">詳しいタイムスケジュールは、決まり次第このページで公開します。</p>
+      </div>
+      <ol class="tr-cards tr-cards--2 tr-body">
+        {
+          programs.map((p) => (
+            <li class="tr-card">
+              <span class="tr-card__no" aria-hidden="true">{p.no}</span>
+              <h3 class="tr-card__title">{p.title}</h3>
+              <p>{p.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. 得られるもの -->
+  <section class="tr-sec tr-sec--cream" id="benefits" aria-labelledby="tr-benefits-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">What you get</p>
+        <h2 class="tr-h2" id="tr-benefits-title">参加者が<br />得られるもの</h2>
+        <div class="tr-side">
+          <CtaButton href={TRYOUT.formUrl} position="benefits" size="lg">仮登録する</CtaButton>
+        </div>
+      </div>
+      <div class="tr-cards tr-body">
+        <div class="tr-card">
+          <h3 class="tr-card__label">参加者全員が得られるもの</h3>
+          <ul class="tr-list">
+            <li>公平な試合出場機会（アピールの場）</li>
+            <li>参加チームとの接点</li>
+            <li>参加企業との接点</li>
+            <li>
+              評価レポート（スキルテスト結果・スタッツ・フィードバック）
+              <span class="tr-list__sub">{TRYOUT.reportTiming}</span>
+            </li>
+          </ul>
+        </div>
+        <div class="tr-card tr-card--dark">
+          <h3 class="tr-card__label">得られる可能性があるもの</h3>
+          <ul class="tr-list">
+            <li>チームからのオファー</li>
+            <li>企業からのオファー</li>
+          </ul>
+          <p class="tr-card__note">オファーの有無は、参加チーム・企業の判断によります。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 参加チーム・協賛企業 -->
+  <section class="tr-sec tr-sec--paper" id="partners" aria-labelledby="tr-partners-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">Teams &amp; partners</p>
+        <h2 class="tr-h2" id="tr-partners-title">参加チーム・<br />企業</h2>
+      </div>
+      <ul class="tr-cards tr-body">
+        <li class="tr-card">
+          <h3 class="tr-card__title">参加チーム<span class="tr-status">調整中</span></h3>
+          <p>
+            ジャパンラグビーリーグワン、トップイーストに所属するチームを中心に調整しています。決まり次第、順次発表します。
+          </p>
+        </li>
+        <li class="tr-card">
+          <h3 class="tr-card__title">協賛企業<span class="tr-status">募集中</span></h3>
+          <p>若者の挑戦の場を一緒につくる協賛企業様を募集しています。決まり次第、順次発表します。</p>
+          <a class="tr-textlink tr-textlink--block" href={TRYOUT.sponsorContactUrl}>協賛についてのお問い合わせ ↗</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. 開催概要 -->
+  <section class="tr-sec tr-sec--cream" id="outline" aria-labelledby="tr-outline-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">Outline</p>
+        <h2 class="tr-h2" id="tr-outline-title">開催概要</h2>
+      </div>
+      <div class="tr-card tr-card--table tr-body">
+        <dl class="tr-rows">
+          {
+            outline.map((row) => (
+              <div class="tr-row">
+                <dt>{row.th}</dt>
+                <dd>{row.td}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. エントリーの流れ -->
+  <section class="tr-sec tr-sec--paper" id="flow" aria-labelledby="tr-flow-title">
+    <div class="tr-wrap tr-split">
+      <div>
+        <p class="tr-eyebrow">How to enter</p>
+        <h2 class="tr-h2" id="tr-flow-title">エントリーの<br />流れ</h2>
+      </div>
+      <ol class="tr-cards tr-steps tr-body">
+        {
+          steps.map((s, i) => (
+            <li class:list={['tr-card', 'tr-card--step', { 'tr-card--current': s.active }]}>
+              <span class="tr-card__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="tr-card__title">
+                  {s.title}
+                  <span class:list={['tr-status', { 'tr-status--on': s.active }]}>{s.tag}</span>
+                </h3>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 10. 仮登録 -->
+  <section class="tr-sec tr-sec--navy tr-register" id="register" aria-labelledby="tr-register-title">
+    <div class="tr-wrap tr-register__inner">
+      <p class="tr-eyebrow">Pre-registration</p>
+      <h2 class="tr-h2" id="tr-register-title">仮登録を<br class="tr-br-sm" />受け付けています</h2>
+      <p class="tr-register__lead">アンケートに回答して仮登録いただくと、次のご案内をお送りします。</p>
+      <ul class="tr-register__list">
+        <li>エントリー開始のお知らせ</li>
+        <li>正式エントリーの優先受付</li>
+        <li>参加チーム・企業の発表</li>
+      </ul>
+      <CtaButton href={TRYOUT.formUrl} position="register" size="lg">
+        アンケートに回答して仮登録する（Googleフォーム・{TRYOUT.formMinutes}）
+      </CtaButton>
+      <p class="tr-register__note">
+        アンケートの最後でメールアドレスを入力いただいた方が仮登録となります。対象学年以外の方も、アンケートへのご協力をお願いします。仮登録は参加を確約するものではなく、費用もかかりません。いただいた情報は、トライアウトのご案内と企画の検討にのみ使用します（<a
+          href={TRYOUT.privacyUrl}>プライバシーポリシー</a
+        >）。
+      </p>
+    </div>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="tr-sec tr-sec--cream" id="faq" aria-labelledby="tr-faq-title">
+    <div class="tr-wrap">
+      <p class="tr-eyebrow">Good to know</p>
+      <h2 class="tr-h2" id="tr-faq-title">よくある質問</h2>
+      <div class="tr-faq">
+        {
+          faqs.map((f) => (
+            <details class="tr-faq__item">
+              <summary>{f.q}</summary>
+              <p class="tr-faq__a">
+                {f.a}
+                {f.link && (
+                  <>
+                    {' '}
+                    <a href={f.link.href}>{f.link.label}へ</a>
+                  </>
+                )}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. クロージング -->
+  <section class="tr-sec tr-sec--navy tr-closing" id="closing" aria-labelledby="tr-closing-title">
+    <div class="tr-wrap tr-closing__inner">
+      <p class="tr-eyebrow">See you on the pitch</p>
+      <p class="tr-h2 tr-closing__title" id="tr-closing-title"><span class="tr-nw">挑戦することを、</span><br />やめるな。</p>
+      <CtaButton href={TRYOUT.formUrl} position="closing" size="lg">仮登録する（{TRYOUT.formMinutes}・無料）</CtaButton>
+    </div>
+  </section>
+
+  <Fragment slot="after-main">
+    <footer class="tr-footer">
+      <div class="tr-wrap tr-footer__inner">
+        <p>主催 <a href="/">{TRYOUT.organizer}</a></p>
+        <ul>
+          <li><a href={TRYOUT.privacyUrl}>プライバシーポリシー</a></li>
+          <li><a href="#top">ページの先頭へ ↑</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- スマホ用追従ボタン（HEROと仮登録セクションが見えている間は隠す） -->
+    <div class="tr-sticky" data-tr-sticky>
+      <CtaButton href={TRYOUT.formUrl} position="sticky" size="md" class="tr-cta-block">
+        仮登録する（{TRYOUT.formMinutes}・無料）
+      </CtaButton>
+    </div>
+
+    <script is:inline>
+      (function () {
+        // GA4: 仮登録ボタンのクリック
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[data-cta]') : null;
+          if (!a || typeof window.gtag !== 'function') return;
+          window.gtag('event', 'tryout_preregister_click', {
+            cta_position: a.getAttribute('data-cta'),
+            transport_type: 'beacon',
+          });
+        });
+
+        // メニュー：項目を選んだら閉じる。今いるセクションの項目に aria-current を付ける
+        var menu = document.querySelector('[data-tr-menu]');
+        document.querySelectorAll('[data-tr-nav]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            if (menu) menu.open = false;
+          });
+        });
+        document.addEventListener('click', function (e) {
+          if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menu && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+          }
+        });
+        if ('IntersectionObserver' in window) {
+          var navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-tr-nav]'));
+          var spy = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (en) {
+                if (!en.isIntersecting) return;
+                var hash = '#' + en.target.id;
+                navLinks.forEach(function (a) {
+                  if (a.getAttribute('href') === hash) a.setAttribute('aria-current', 'true');
+                  else a.removeAttribute('aria-current');
+                });
+              });
+            },
+            { rootMargin: '-45% 0px -50% 0px' },
+          );
+          document.querySelectorAll('main section[id]').forEach(function (sec) {
+            spy.observe(sec);
+          });
+        }
+
+        // 追従ボタン：HERO・仮登録セクションが画面内にあるときは隠す
+        var sticky = document.querySelector('[data-tr-sticky]');
+        var targets = ['top', 'register']
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sticky) return;
+        if (!('IntersectionObserver' in window)) {
+          sticky.classList.add('is-ready');
+          return;
+        }
+        var visible = new Set();
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) visible.add(en.target);
+            else visible.delete(en.target);
+          });
+          sticky.classList.toggle('is-hidden', visible.size > 0);
+          sticky.classList.add('is-ready');
+        });
+        targets.forEach(function (t) {
+          io.observe(t);
+        });
+      })();
+    </script>
+  </Fragment>
+</LandingLayout>
+
+<style is:global>
+  body.tr-page {
+    /* パレット：濃紺・クリーム・テラコッタ・深緑・ライム */
+    --tr-navy: #0e2a4f;
+    --tr-navy-2: #163763;
+    --tr-cream: #efe7c9;
+    --tr-paper: #f5f3ee;
+    --tr-brick: #a0503a;
+    --tr-green: #3f6248;
+    --tr-lime: #c3f04a;
+
+    /* HERO の配色（夜の濃紺・落ち着いた芝・クリームのポスト） */
+    --tr-hero-sky: var(--tr-navy);
+    --tr-hero-stand: var(--tr-navy-2);
+    --tr-hero-ground: #6f9468;
+    --tr-hero-ground-deep: #587a52;
+    --tr-hero-line: rgb(239 231 201 / 0.55);
+    --tr-hero-post: var(--tr-cream);
+    --tr-hero-pad: var(--tr-cream);
+    --tr-hero-pad-line: var(--tr-cream);
+    --tr-hero-text: var(--tr-cream);
+    --tr-hero-accent: var(--tr-cream);
+
+    --tr-bar-h: 56px;
+    --tr-bar-gap: 10px;
+    --tr-footer-h: 112px;
+    --tr-serif: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    --tr-sans: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+
+    background: var(--tr-navy);
+    color: var(--tr-navy);
+    font-family: var(--tr-sans);
+    font-size: 1rem;
+    line-height: 1.9;
+    overflow-x: clip;
+  }
+  @media (min-width: 768px) {
+    body.tr-page {
+      --tr-bar-h: 60px;
+      --tr-bar-gap: 16px;
+      --tr-footer-h: 80px;
+    }
+  }
+  body.tr-page h1,
+  body.tr-page h2,
+  body.tr-page h3 {
+    font-family: var(--tr-serif);
+  }
+  /* 和文の改行を文節単位に（対応ブラウザのみ） */
+  body.tr-page :is(h1, h2, h3, p, li, dd, summary) {
+    word-break: auto-phrase;
+  }
+  /* 1セクションずつ区切ってスクロールするのはPC（1024px以上）だけ。スマホ・タブレットは自由にスクロール */
+  html:has(body.tr-page) {
+    background: var(--tr-navy);
+  }
+  @media (min-width: 1024px) {
+    html:has(body.tr-page) {
+      scroll-snap-type: y mandatory;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:has(body.tr-page) {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<style>
+  /* ---------- 0. 上部バー（浮いたピル型） ---------- */
+  .tr-bar {
+    position: fixed;
+    top: var(--tr-bar-gap);
+    left: 12px;
+    right: 12px;
+    z-index: 50;
+    max-width: 1320px;
+    margin: 0 auto;
+    height: var(--tr-bar-h);
+    border-radius: 999px;
+    background: rgb(14 42 79 / 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(239 231 201 / 0.22);
+    color: var(--tr-cream);
+  }
+  .tr-bar__inner {
+    height: 100%;
+    padding: 0 7px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tr-bar__title {
+    font-family: var(--tr-serif);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    color: var(--tr-cream);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 440px) {
+    .tr-bar__long {
+      display: none;
+    }
+    .tr-bar :global(.tr-cta__arrow) {
+      display: none;
+    }
+    .tr-bar :global(.tr-cta) {
+      padding: 0.5rem 0.9rem;
+    }
+    .tr-bar__inner {
+      gap: 8px;
+      padding-left: 16px;
+    }
+  }
+  .tr-bar__end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+
+  /* PC：バー内のメニュー */
+  .tr-nav {
+    display: none;
+  }
+  .tr-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 4px;
+  }
+  .tr-nav a,
+  .tr-menu__panel a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .tr-nav a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+  .tr-nav a:hover {
+    background: rgb(239 231 201 / 0.12);
+  }
+  .tr-nav a[aria-current] {
+    background: rgb(239 231 201 / 0.16);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .tr-nav a:focus-visible,
+  .tr-menu summary:focus-visible,
+  .tr-menu__panel a:focus-visible {
+    outline: 2px solid var(--tr-cream);
+    outline-offset: 2px;
+  }
+
+  /* スマホ・狭い画面：メニューボタン＋パネル */
+  .tr-menu {
+    position: relative;
+  }
+  .tr-menu summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgb(239 231 201 / 0.5);
+    cursor: pointer;
+  }
+  .tr-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .tr-menu__icon,
+  .tr-menu__icon::before,
+  .tr-menu__icon::after {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    background: var(--tr-cream);
+    border-radius: 1px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .tr-menu__icon {
+    position: relative;
+  }
+  .tr-menu__icon::before,
+  .tr-menu__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+  .tr-menu__icon::before {
+    top: -5px;
+  }
+  .tr-menu__icon::after {
+    top: 5px;
+  }
+  .tr-menu[open] .tr-menu__icon {
+    background: transparent;
+  }
+  .tr-menu[open] .tr-menu__icon::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .tr-menu[open] .tr-menu__icon::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+  .tr-menu__panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: -2px;
+    width: min(300px, calc(100vw - 24px));
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--tr-navy);
+    border: 1px solid rgb(239 231 201 / 0.22);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.25);
+  }
+  .tr-menu__panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tr-menu__panel a {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .tr-menu__panel a::after {
+    content: '↓';
+    opacity: 0.5;
+  }
+  .tr-menu__panel a:hover,
+  .tr-menu__panel a[aria-current] {
+    background: rgb(239 231 201 / 0.1);
+  }
+
+  /* 広い画面ではバーにメニューを出し、メニューボタンは隠す */
+  @media (min-width: 1100px) {
+    .tr-nav {
+      display: block;
+    }
+    .tr-menu {
+      display: none;
+    }
+  }
+  /* メニューが並ぶPC幅で横幅に余裕がないときは、タイトルの「ラグビー」を省く */
+  @media (min-width: 1100px) and (max-width: 1359px) {
+    .tr-bar__long {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tr-bar {
+      left: 24px;
+      right: 24px;
+    }
+    .tr-bar__inner {
+      padding: 0 10px 0 28px;
+    }
+    .tr-bar__title {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* ---------- 共通 ---------- */
+  .tr-wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+  @media (min-width: 768px) {
+    .tr-wrap {
+      padding: 0 48px;
+    }
+  }
+  .tr-eyebrow {
+    margin: 0 0 18px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+  }
+  .tr-h2 {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+  }
+  .tr-h2--md {
+    font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+    line-height: 1.32;
+  }
+  .tr-h3 {
+    margin: 0 0 4px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  .tr-side {
+    margin: 28px 0 0;
+    max-width: 30em;
+    font-size: 0.9375rem;
+  }
+  .tr-lead {
+    font-size: 1.1875rem;
+    line-height: 1.85;
+    font-weight: 500;
+  }
+  .tr-body p {
+    margin: 0 0 1.1em;
+  }
+  .tr-body p:last-child {
+    margin-bottom: 0;
+  }
+  /* 運営からの手紙（中央揃えの縦積み） */
+  .tr-intent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .tr-letter {
+    max-width: 36em;
+    margin-top: 32px;
+  }
+  @media (min-width: 1024px) {
+    .tr-letter {
+      max-width: 46em;
+      margin-top: 28px;
+    }
+    .tr-letter .tr-lead {
+      font-size: 1.1875rem !important;
+      line-height: 1.8 !important;
+    }
+    .tr-letter p {
+      line-height: 1.85 !important;
+      margin-bottom: 0.9em !important;
+    }
+    .tr-letter__sign {
+      margin-top: 1.2em !important;
+      padding-top: 0.6em !important;
+    }
+  }
+  .tr-letter .tr-lead {
+    font-family: var(--tr-serif);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.9;
+  }
+  .tr-letter p {
+    line-height: 2;
+  }
+  .tr-letter__sign {
+    margin-top: 1.6em !important;
+    padding-top: 1em;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .tr-letter__org,
+  .tr-letter__name {
+    display: block;
+  }
+  .tr-letter__org {
+    font-weight: 500;
+    font-size: 0.8125rem;
+  }
+  .tr-letter__name {
+    margin-top: 2px;
+    font-family: var(--tr-serif);
+    font-size: 1.0625rem;
+    letter-spacing: 0.06em;
+  }
+  .tr-letter__sign::before {
+    content: '';
+    display: block;
+    width: 32px;
+    margin: 0 auto 1em;
+    border-top: 1px solid currentColor;
+  }
+  .tr-textlink {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .tr-textlink:hover {
+    text-decoration-thickness: 2px;
+  }
+  .tr-textlink--block {
+    display: inline-block;
+    margin-top: 12px;
+  }
+  .tr-nw {
+    white-space: nowrap;
+  }
+  .tr-br-md,
+  .tr-br-sm {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .tr-br-sm {
+      display: inline;
+    }
+  }
+
+  /* 2カラム：左に見出し、右に内容 */
+  .tr-split {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .tr-split {
+      grid-template-columns: 5fr 6fr;
+      gap: 72px;
+      align-items: start;
+    }
+  }
+  /* 左右の中心線をそろえる */
+  @media (min-width: 900px) {
+    .tr-split--center {
+      align-items: center;
+    }
+  }
+
+  /* 罫線で区切る行 */
+  .tr-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--tr-rule);
+  }
+  .tr-row {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--tr-rule);
+  }
+  .tr-row p {
+    margin: 0;
+  }
+  dl.tr-rows .tr-row,
+  .tr-rows dl .tr-row {
+    display: grid;
+    gap: 4px 24px;
+  }
+  @media (min-width: 600px) {
+    dl.tr-rows .tr-row {
+      grid-template-columns: 9.5em 1fr;
+    }
+  }
+  .tr-row dt {
+    font-weight: 700;
+  }
+  .tr-row dd {
+    margin: 0;
+  }
+  .tr-after {
+    margin-top: 28px !important;
+    font-family: var(--tr-serif);
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+  .tr-status {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 0 10px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--tr-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.75;
+    vertical-align: 0.2em;
+    opacity: 0.85;
+  }
+  .tr-status--on {
+    background: var(--tr-lime);
+    border-color: var(--tr-lime);
+    color: var(--tr-navy);
+    opacity: 1;
+  }
+
+  /* ---------- カード ---------- */
+  .tr-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 600px) {
+    .tr-cards--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .tr-card {
+    position: relative;
+    background: var(--tr-card);
+    border-radius: 20px;
+    padding: 22px 24px 24px;
+  }
+  .tr-card p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+  .tr-card__no {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--tr-serif);
+    font-weight: 800;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--tr-brick);
+  }
+  .tr-card__title {
+    margin: 0 0 8px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+  .tr-card__label {
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--tr-rule);
+    font-family: var(--tr-sans) !important;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .tr-card__note {
+    margin-top: 16px !important;
+    font-size: 0.8125rem !important;
+  }
+  /* 強調したいカード（濃紺） */
+  .tr-card--dark {
+    background: var(--tr-navy);
+    color: var(--tr-cream);
+    --tr-rule: rgb(239 231 201 / 0.25);
+  }
+  /* 表を収めるカード */
+  .tr-card--table {
+    padding: 8px 28px;
+  }
+  .tr-card--table .tr-rows {
+    border-top: 0;
+  }
+  .tr-card--table .tr-row:last-child {
+    border-bottom: 0;
+  }
+  /* 文章量の多いカードを1画面に収めるための詰めた版（PC） */
+  @media (min-width: 1024px) {
+    .tr-cards--compact {
+      gap: 10px;
+    }
+    .tr-cards--compact .tr-card {
+      padding: 18px 24px 20px;
+    }
+    .tr-cards--compact .tr-card__no {
+      margin-bottom: 2px;
+    }
+    .tr-cards--compact .tr-card__title {
+      margin-bottom: 4px;
+      font-size: 1.125rem;
+    }
+    .tr-cards--compact .tr-card p {
+      font-size: 0.875rem;
+      line-height: 1.75;
+    }
+  }
+
+  /* ステップ */
+  .tr-steps {
+    gap: 10px;
+  }
+  .tr-card--step {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 12px;
+    padding: 18px 24px 20px;
+  }
+  .tr-card--step .tr-card__no {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+  .tr-card--step .tr-card__title {
+    margin-bottom: 2px;
+    font-size: 1.125rem;
+  }
+  .tr-card--current {
+    outline: 2px solid var(--tr-navy);
+    outline-offset: -2px;
+  }
+  /* 箇条書き（カード内） */
+  .tr-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .tr-list li {
+    position: relative;
+    padding-left: 18px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .tr-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 8px;
+    border-top: 2px solid var(--tr-brick);
+  }
+  .tr-card--dark .tr-list li::before {
+    border-color: var(--tr-lime);
+  }
+  .tr-list__sub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    opacity: 0.8;
+  }
+
+  /* ---------- セクション（全面ベタ塗り・1画面） ---------- */
+  .tr-hero,
+  .tr-sec {
+    scroll-snap-align: start;
+  }
+  /* スマホ・タブレット：内容に合った高さ。メニューで飛んだとき見出しがバーに隠れないよう余白を取る */
+  .tr-sec {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px 0;
+    scroll-margin-top: calc(var(--tr-bar-h) + var(--tr-bar-gap));
+  }
+  .tr-sec--navy {
+    background: var(--tr-navy);
+    color: var(--tr-cream);
+    --tr-rule: rgb(239 231 201 / 0.25);
+    --tr-card: var(--tr-navy-2);
+  }
+  .tr-sec--cream {
+    background: var(--tr-cream);
+    color: var(--tr-navy);
+    --tr-rule: rgb(14 42 79 / 0.16);
+    --tr-card: #fbf8ee;
+  }
+  /* 明るい面では、小見出しと番号だけテラコッタを差し色に */
+  .tr-sec--cream .tr-eyebrow,
+  .tr-sec--paper .tr-eyebrow {
+    color: var(--tr-brick);
+    opacity: 1;
+  }
+  .tr-sec--paper {
+    background: var(--tr-paper);
+    color: var(--tr-navy);
+    --tr-rule: rgb(14 42 79 / 0.14);
+    --tr-card: #ffffff;
+  }
+  .tr-sec--brick {
+    background: var(--tr-brick);
+    color: var(--tr-cream);
+    --tr-rule: rgb(239 231 201 / 0.3);
+  }
+  .tr-sec--green {
+    background: var(--tr-green);
+    color: var(--tr-cream);
+    --tr-rule: rgb(239 231 201 / 0.28);
+  }
+  @media (min-width: 768px) {
+    .tr-sec {
+      padding: 96px 0;
+    }
+  }
+  /* PC：1セクション＝1画面 */
+  @media (min-width: 1024px) {
+    .tr-sec {
+      min-height: 100svh;
+      padding: calc(var(--tr-bar-h) + var(--tr-bar-gap) + 56px) 0 72px;
+      scroll-margin-top: 0;
+    }
+  }
+
+  /* ---------- 1. HERO ---------- */
+  .tr-hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--tr-hero-sky);
+    color: var(--tr-hero-text);
+    padding-top: calc(var(--tr-bar-h) + var(--tr-bar-gap));
+  }
+  .tr-hero__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 22px 0;
+  }
+  .tr-hero__title {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 6rem);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+  .tr-hero__title > span {
+    display: block;
+    white-space: nowrap;
+  }
+  .tr-hero__lead {
+    margin: 20px 0 0;
+    font-size: 1rem;
+    line-height: 1.85;
+    opacity: 0.92;
+  }
+  .tr-hero__actions {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .tr-hero__info {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 28px auto 0;
+    padding: 0 22px;
+    display: grid;
+    gap: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+  .tr-hero__info > div {
+    display: flex;
+    gap: 12px;
+  }
+  .tr-hero__info dt {
+    flex: none;
+    opacity: 0.7;
+  }
+  .tr-hero__info dd {
+    margin: 0;
+  }
+  .tr-hero__art--wide {
+    display: none;
+  }
+  .tr-hero__art--narrow {
+    flex: 1 0 clamp(180px, 28svh, 400px);
+    margin-top: 8px;
+  }
+
+  @media (min-width: 768px) {
+    .tr-hero__inner {
+      padding: 56px 48px 0;
+    }
+    .tr-hero__info {
+      padding: 0 48px;
+      display: flex;
+      gap: 6px 32px;
+    }
+    .tr-hero__lead {
+      font-size: 1.125rem;
+    }
+    .tr-hero__actions {
+      flex-direction: row;
+      align-items: center;
+      gap: 28px;
+    }
+    .tr-br-md {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tr-hero {
+      display: block;
+      height: max(100svh, 640px);
+      container-type: size;
+      overflow: hidden;
+    }
+    .tr-hero__art--narrow {
+      display: none;
+    }
+    .tr-hero__art--wide {
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+    .tr-hero__inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-top: 24px;
+      /* SVG（xMidYMax slice）のグラウンドの高さぶん、テキストを空の上に収める */
+      padding-bottom: calc(max(160cqw / 14.4, 20cqh) + 24px);
+    }
+    /* ポストは左、テキストは右側の空の上 */
+    .tr-hero__text {
+      margin-left: auto;
+      width: min(50%, 700px);
+    }
+    .tr-hero__title {
+      font-size: clamp(3rem, min(5.3cqw, 10cqh), 5.75rem);
+    }
+    /* 開催情報は左下にキャプションとして置く */
+    .tr-hero__info {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 22px;
+      margin: 0 auto;
+      justify-content: space-between;
+    }
+  }
+
+  /* HEROテキストの再生（.tr-anim があるときだけ） */
+  :global(.tr-anim) .tr-rv {
+    animation: tr-line-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.9s + var(--i, 0) * 0.12s) both;
+  }
+  :global(.tr-anim) .tr-late {
+    animation: tr-late-in 0.4s ease-out 1.3s both;
+  }
+  @keyframes tr-line-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(0.6em);
+    }
+    to {
+      clip-path: inset(0 0 -10% 0);
+      transform: none;
+    }
+  }
+  @keyframes tr-late-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tr-rv,
+    .tr-late {
+      animation: none !important;
+    }
+  }
+
+  /* ---------- 10. 仮登録 ---------- */
+  .tr-register__inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .tr-register__lead {
+    margin: 28px 0 10px;
+  }
+  .tr-register__list {
+    list-style: none;
+    margin: 0 0 36px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 28px;
+    font-weight: 700;
+  }
+  .tr-register__list li::before {
+    content: '— ';
+    opacity: 0.6;
+  }
+  .tr-register :global(.tr-cta) {
+    white-space: normal;
+    text-align: left;
+  }
+  .tr-register__note {
+    margin: 28px 0 0;
+    max-width: 44em;
+    font-size: 0.8125rem;
+    line-height: 1.85;
+  }
+  .tr-register__note a {
+    color: inherit;
+  }
+
+  /* ---------- 11. FAQ ---------- */
+  .tr-faq {
+    margin-top: 36px;
+    display: grid;
+    gap: 8px;
+  }
+  .tr-faq__item {
+    background: var(--tr-card);
+    border-radius: 16px;
+    padding: 0 22px;
+  }
+  .tr-faq__item summary {
+    list-style: none;
+    position: relative;
+    padding: 15px 0 15px 26px;
+    cursor: pointer;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .tr-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .tr-faq__item summary::before {
+    content: '▶';
+    position: absolute;
+    left: 0;
+    top: 19px;
+    font-size: 0.6875rem;
+    transition: transform 0.2s ease;
+  }
+  .tr-faq__item[open] summary::before {
+    transform: rotate(90deg);
+  }
+  .tr-faq__item summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .tr-faq__a {
+    margin: 0;
+    padding: 0 0 22px 26px;
+  }
+  .tr-faq__a a {
+    color: inherit;
+  }
+
+  /* ---------- 12. クロージング ---------- */
+  @media (min-width: 1024px) {
+    .tr-closing {
+      /* フッターと合わせてちょうど1画面 */
+      min-height: calc(100svh - var(--tr-footer-h));
+    }
+  }
+  .tr-closing__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .tr-closing__title {
+    margin-bottom: 40px !important;
+    font-size: clamp(2.25rem, 5.4vw, 5rem);
+  }
+
+  /* ---------- フッター ---------- */
+  .tr-footer {
+    min-height: var(--tr-footer-h);
+    display: flex;
+    align-items: center;
+    background: var(--tr-navy);
+    color: var(--tr-cream);
+    border-top: 1px solid rgb(239 231 201 / 0.2);
+    font-size: 0.8125rem;
+  }
+  .tr-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .tr-footer p {
+    margin: 0;
+  }
+  .tr-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 24px;
+  }
+  .tr-footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .tr-footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* スマホ用追従ボタン */
+  .tr-sticky {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    transition:
+      transform 0.25s ease,
+      opacity 0.25s ease;
+  }
+  .tr-sticky.is-hidden {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* JSが最初の判定をするまでは隠す（HEROで一瞬見えるのを防ぐ）。JS無効時は常に表示 */
+  :global(.tr-js) .tr-sticky:not(.is-ready) {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(.tr-cta-block) {
+    display: flex !important;
+    width: 100%;
+    box-shadow: 0 6px 20px rgb(14 42 79 / 0.25);
+  }
+  @media (max-width: 767px) {
+    :global(body.tr-page) {
+      padding-bottom: 76px;
+    }
+  }
+  @media (min-width: 768px) {
+    .tr-sticky {
+      display: none;
+    }
+  }
+
+  /* 高さの低い画面（ノートPCなど）：1セクションが1画面に収まるよう余白を詰める */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .tr-sec {
+      padding: calc(var(--tr-bar-h) + var(--tr-bar-gap) + 28px) 0 36px;
+    }
+    .tr-row {
+      padding: 13px 0;
+    }
+    .tr-side {
+      margin-top: 20px;
+    }
+    .tr-faq {
+      margin-top: 24px;
+    }
+    .tr-faq__item summary {
+      padding: 10px 0 10px 26px;
+    }
+    .tr-faq {
+      gap: 6px;
+    }
+    .tr-card {
+      padding: 18px 22px 20px;
+    }
+    .tr-card--step {
+      padding: 14px 22px 16px;
+    }
+    .tr-card--table {
+      padding: 4px 26px;
+    }
+    .tr-intent .tr-h2 {
+      font-size: 2.5rem;
+    }
+    .tr-letter {
+      margin-top: 20px !important;
+    }
+    .tr-letter p {
+      margin-bottom: 0.7em !important;
+    }
+    #intent {
+      padding-bottom: 18px;
+    }
+    .tr-letter__sign {
+      margin-top: 0.8em !important;
+      padding-top: 0 !important;
+    }
+    .tr-letter__sign::before {
+      margin-bottom: 0.6em;
+    }
+    .tr-faq__item summary::before {
+      top: 14px;
+    }
+    .tr-register__list {
+      margin-bottom: 26px;
+    }
+  }
+</style>

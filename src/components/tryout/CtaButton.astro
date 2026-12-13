@@ -1,0 +1,92 @@
+---
+/**
+ * 「仮登録する」ボタン（ピル型）。Googleフォームを別タブで開き、
+ * クリック時に GA4 イベント tryout_preregister_click（cta_position）を送る（送信処理はページ側で委譲）。
+ */
+interface Props {
+  href: string;
+  position: 'header' | 'hero' | 'benefits' | 'register' | 'closing' | 'sticky';
+  variant?: 'solid' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { href, position, variant = 'solid', size = 'md', class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener"
+  data-cta={position}
+  class:list={['tr-cta', `tr-cta--${variant}`, `tr-cta--${size}`, className]}
+>
+  <span class="tr-cta__label"><slot /></span>
+  <span class="tr-cta__arrow" aria-hidden="true">↗</span>
+  <span class="tr-sr">（別タブで開きます）</span>
+</a>
+
+<style>
+  .tr-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25em;
+    border-radius: 999px;
+    font-weight: 500;
+    text-decoration: none;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .tr-cta--solid {
+    background: var(--tr-lime);
+    color: var(--tr-navy);
+  }
+  .tr-cta--solid:hover {
+    background: var(--tr-cream);
+  }
+  .tr-cta--outline {
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .tr-cta--outline:hover {
+    background: var(--tr-cream);
+    border-color: var(--tr-cream);
+    color: var(--tr-navy);
+  }
+  .tr-cta:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .tr-cta--sm {
+    font-size: 0.875rem;
+    padding: 0.55rem 1.1rem;
+  }
+  .tr-cta--md {
+    font-size: 0.9375rem;
+    padding: 0.85rem 1.5rem;
+  }
+  .tr-cta--lg {
+    font-size: 1rem;
+    padding: 1.05rem 1.75rem;
+  }
+  .tr-cta__arrow {
+    flex: none;
+    font-size: 0.95em;
+  }
+  .tr-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
