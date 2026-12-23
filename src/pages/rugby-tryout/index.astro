@@ -11,12 +11,12 @@ const TRYOUT = {
   formMinutes: '約3分',
   edition: '第一回',
   year: 2027,
-  period: '2027年3月（予定）',
+  period: '2027年3月17日・18日',
   days: '2日間（1泊2日）',
-  venue: '関東エリア',
-  venueDetail: '関東エリア（決まり次第発表）',
-  target: '2028年3月卒業見込みの大学生',
-  targetDetail: '2028年3月卒業見込みの大学生（2026年度の大学3年生）',
+  venue: 'アサンテスポーツパーク（神奈川県立スポーツセンター）',
+  venueUrl: 'https://shisetsu.mizuno.jp/m-7624',
+  venueArea: '神奈川県藤沢市',
+  target: '卒業後もラグビーを続けたい、チームへ実力を示したい、ラグビーを就活に繋げたい大学生',
   capacity: '50名（ポジションごとに定員あり）',
   fee: '10,000円程度（暫定）。宿泊費1泊分・スポーツ保険料を含みます。',
   entryStart: '2027年1月末開始予定',
@@ -41,18 +41,18 @@ const NAV = [
   { href: '#faq', label: 'FAQ', primary: true },
 ];
 
-const pageTitle = `${TRYOUT.edition} ラグビー合同トライアウト（2027年3月・関東）｜仮登録受付中`;
+const pageTitle = `${TRYOUT.edition} ラグビー合同トライアウト（${TRYOUT.period}・神奈川）｜仮登録受付中`;
 const pageDescription =
-  '卒業後もラグビーを続けたい、ラグビーを就職に繋げたい大学生ラガーマンへ。チーム・企業にあなたを見てもらう2日間。2027年3月、関東で開催予定。現在、仮登録を受け付けています。';
+  `卒業後もラグビーを続けたい、ラグビーを就職に繋げたい大学生ラガーマンへ。チーム・企業にあなたを見てもらう2日間。${TRYOUT.period}、${TRYOUT.venue}で開催。現在、仮登録を受け付けています。`;
 
 const concepts = [
   {
     title: '参加チーム',
-    body: 'リーグワン、トップイーストのチームスタッフが、スキルテストと試合を通じてあなたを直接評価します。',
+    body: 'リーグワン、トップイーストのチームスタッフが、フィジカルテスト・フィールドテストと試合を通じてあなたを直接評価します。',
   },
   {
     title: 'データアナリスト',
-    body: 'ラグビーのデータを扱うプロが、スキルテストの結果とスタッツから定量的なレポートを作成します。',
+    body: 'ラグビーのデータを扱うプロが、フィジカルテスト・フィールドテストの結果とスタッツから定量的なレポートを作成します。',
   },
   {
     title: 'ラグビーエージェント',
@@ -66,28 +66,33 @@ const concepts = [
 
 const programs = [
   {
-    no: '01',
-    title: 'スキルテスト',
-    body: 'スプリントやフィジカルなどを測定し、客観的な数値として記録します。',
-  },
-  { no: '02', title: '試合', body: '参加者を2チームに分け、全員に公平な出場機会を用意します。' },
-  {
-    no: '03',
-    title: 'チーム・企業紹介',
-    body: '参加チーム・企業が、環境や働き方、求める人物像を紹介します。',
+    day: '1日目',
+    date: '3月17日（水）',
+    items: [
+      { time: '午前', title: 'フィジカルテスト', body: '受付後、順次体力測定を行い、客観的な数値として記録します。' },
+      { time: '午後', title: 'フィールドテスト・チーム練習', body: 'グラウンドで、翌日の試合に向けた準備をします。' },
+      { time: '夕方', title: '企業・チーム説明会', body: '参加企業・チームが、事業や環境、働き方を紹介します。' },
+    ],
   },
   {
-    no: '04',
-    title: '交流会',
-    body: 'チーム・企業の担当者と直接話し、進路を考える情報を得られます。',
+    day: '2日目',
+    date: '3月18日（木）',
+    items: [
+      { time: '午前', title: '試合', body: '試合形式のトライアウトです。全員に公平な出場機会を用意します。' },
+      {
+        time: '午後',
+        title: '試合後交流会',
+        body: '立食パーティー形式の交流会です。チーム・企業の担当者と直接話し、進路を考える情報を得られます。',
+      },
+    ],
   },
 ];
 
 const outline = [
-  { th: '開催時期', td: TRYOUT.period },
+  { th: '開催日', td: TRYOUT.period },
   { th: '期間', td: TRYOUT.days },
-  { th: '会場', td: TRYOUT.venueDetail },
-  { th: '対象者', td: TRYOUT.targetDetail },
+  { th: '会場', td: TRYOUT.venue, href: TRYOUT.venueUrl, note: TRYOUT.venueArea },
+  { th: '対象者', td: TRYOUT.target },
   { th: '定員', td: TRYOUT.capacity },
   { th: 'エントリー費用', td: TRYOUT.fee },
   { th: '主催', td: TRYOUT.organizer },
@@ -107,8 +112,8 @@ const steps = [
   },
   {
     title: '受付確認',
-    tag: '先着順',
-    body: '対象条件と記入内容を確認し、先着順に受け付けます。ポジションごとの定員に達し次第、締め切ります。',
+    tag: '3年生優先',
+    body: '記入内容を確認し、3年生（2028年3月卒業見込み）の方を優先して、ポジションごとに参加者を決定します。',
   },
   {
     title: '参加決定のご連絡',
@@ -133,7 +138,7 @@ const faqs = [
   },
   {
     q: '受付の可否はどのように決まりますか？',
-    a: '対象条件と記入内容を確認したうえで、先着順に受け付けます。試合を成立させるため、ポジションごとに定員を設けています。',
+    a: '記入内容を確認したうえで、3年生の方を優先し、同じ学年の中では先着順に受け付けます。試合を成立させるため、ポジションごとに定員を設けています。',
   },
   {
     q: '所属大学のラグビー部に伝える必要はありますか？',
@@ -141,11 +146,11 @@ const faqs = [
   },
   {
     q: 'けがをしていても参加できますか？',
-    a: '試合とスキルテストに参加できる状態であることが条件です。エントリー時に、現在のけがの状況を申告していただきます。',
+    a: 'フィジカルテスト・フィールドテストと試合に参加できる状態であることが条件です。エントリー時に、現在のけがの状況を申告していただきます。',
   },
   {
-    q: '対象学年以外でも参加できますか？',
-    a: '第一回は、2028年3月卒業見込みの方を対象としています。ほかの学年の方は、仮登録のアンケートで関心をお寄せいただければ、今後の開催の参考にします。',
+    q: '1年生・2年生でも参加できますか？',
+    a: 'お申し込みいただけます。選考は3年生（2028年3月卒業見込み）の方を優先して行いますが、ポジションの空き状況に応じて、1・2年生の方にも出場いただけます。',
   },
 ];
 ---
@@ -241,8 +246,8 @@ const faqs = [
       </div>
     </div>
     <dl class="tr-hero__info tr-late">
-      <div><dt>開催</dt><dd>{TRYOUT.period}</dd></div>
-      <div><dt>会場</dt><dd>{TRYOUT.venue}</dd></div>
+      <div><dt>開催</dt><dd class="tr-nw">{TRYOUT.period}</dd></div>
+      <div><dt>会場</dt><dd><a class="tr-venue" href={TRYOUT.venueUrl} target="_blank" rel="noopener noreferrer">{TRYOUT.venue}&#8288;&nbsp;↗</a></dd></div>
       <div><dt>対象</dt><dd>{TRYOUT.target}</dd></div>
     </dl>
     <div class="tr-hero__art tr-hero__art--narrow">
@@ -333,15 +338,27 @@ const faqs = [
       <div>
         <p class="tr-eyebrow">Program</p>
         <h2 class="tr-h2" id="tr-program-title">当日の内容</h2>
-        <p class="tr-side">詳しいタイムスケジュールは、決まり次第このページで公開します。</p>
+        <p class="tr-side">内容は現時点の予定です。詳しいタイムスケジュールは、決まり次第このページで公開します。</p>
       </div>
-      <ol class="tr-cards tr-cards--2 tr-body">
+      <ol class="tr-cards tr-body">
         {
           programs.map((p) => (
             <li class="tr-card">
-              <span class="tr-card__no" aria-hidden="true">{p.no}</span>
-              <h3 class="tr-card__title">{p.title}</h3>
-              <p>{p.body}</p>
+              <h3 class="tr-card__title">
+                {p.day}
+                <span class="tr-day__date">{p.date}</span>
+              </h3>
+              <ol class="tr-day">
+                {p.items.map((item) => (
+                  <li>
+                    <span class="tr-day__time">{item.time}</span>
+                    <div>
+                      <h4>{item.title}</h4>
+                      <p>{item.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </li>
           ))
         }
@@ -367,7 +384,7 @@ const faqs = [
             <li>参加チームとの接点</li>
             <li>参加企業との接点</li>
             <li>
-              評価レポート（スキルテスト結果・スタッツ・フィードバック）
+              評価レポート（フィジカルテスト・フィールドテスト結果・スタッツ・フィードバック）
               <span class="tr-list__sub">{TRYOUT.reportTiming}</span>
             </li>
           </ul>
@@ -420,7 +437,16 @@ const faqs = [
             outline.map((row) => (
               <div class="tr-row">
                 <dt>{row.th}</dt>
-                <dd>{row.td}</dd>
+                <dd>
+                  {row.href ? (
+                    <a class="tr-venue" href={row.href} target="_blank" rel="noopener noreferrer">
+                      {row.td}&#8288;&nbsp;↗
+                    </a>
+                  ) : (
+                    row.td
+                  )}
+                  {row.note && <span class="tr-row__note">{row.note}</span>}
+                </dd>
               </div>
             ))
           }
@@ -470,7 +496,7 @@ const faqs = [
         アンケートに回答して仮登録する（Googleフォーム・{TRYOUT.formMinutes}）
       </CtaButton>
       <p class="tr-register__note">
-        アンケートの最後でメールアドレスを入力いただいた方が仮登録となります。対象学年以外の方も、アンケートへのご協力をお願いします。仮登録は参加を確約するものではなく、費用もかかりません。いただいた情報は、トライアウトのご案内と企画の検討にのみ使用します（<a
+        アンケートの最後でメールアドレスを入力いただいた方が仮登録となります。1・2年生の方も仮登録いただけます。仮登録は参加を確約するものではなく、費用もかかりません。いただいた情報は、トライアウトのご案内と企画の検討にのみ使用します（<a
           href={TRYOUT.privacyUrl}>プライバシーポリシー</a
         >）。
       </p>
@@ -1218,6 +1244,53 @@ const faqs = [
     outline: 2px solid var(--tr-navy);
     outline-offset: -2px;
   }
+  /* 当日の内容（日ごとのタイムライン） */
+  .tr-day {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tr-day li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--tr-rule);
+  }
+  .tr-day li:last-child {
+    padding-bottom: 0;
+  }
+  .tr-day h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .tr-day__time {
+    color: var(--tr-brick);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.83;
+  }
+  .tr-day__date {
+    margin-left: 10px;
+    font-family: var(--tr-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .tr-venue {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .tr-venue:hover {
+    text-decoration-thickness: 2px;
+  }
+  .tr-row__note {
+    display: block;
+    font-size: 0.875rem;
+  }
   /* 箇条書き（カード内） */
   .tr-list {
     list-style: none;
@@ -1368,6 +1441,11 @@ const faqs = [
   .tr-hero__info > div {
     display: flex;
     gap: 12px;
+  }
+  @media (min-width: 1200px) {
+    .tr-hero__info .tr-venue {
+      white-space: nowrap;
+    }
   }
   .tr-hero__info dt {
     flex: none;
