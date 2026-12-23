@@ -15,7 +15,7 @@ const TRYOUT = {
   days: '2日間（1泊2日）',
   venue: 'アサンテスポーツパーク（神奈川県立スポーツセンター）',
   venueUrl: 'https://shisetsu.mizuno.jp/m-7624',
-  venueArea: '神奈川県藤沢市',
+  venueArea: '神奈川県藤沢市善行7-1-2',
   target: '卒業後もラグビーを続けたい、チームへ実力を示したい、ラグビーを就活に繋げたい大学生',
   capacity: '50名（ポジションごとに定員あり）',
   fee: '10,000円程度（暫定）。宿泊費1泊分・スポーツ保険料を含みます。',
@@ -241,15 +241,10 @@ const faqs = [
           <CtaButton href={TRYOUT.formUrl} position="hero" size="lg">
             仮登録する（{TRYOUT.formMinutes}・無料）
           </CtaButton>
-          <a href="#intent" class="tr-textlink">トライアウトの詳細を見る ↓</a>
+          <a href="#outline" class="tr-textlink">トライアウトの概要を見る ↓</a>
         </div>
       </div>
     </div>
-    <dl class="tr-hero__info tr-late">
-      <div><dt>開催</dt><dd class="tr-nw">{TRYOUT.period}</dd></div>
-      <div><dt>会場</dt><dd><a class="tr-venue" href={TRYOUT.venueUrl} target="_blank" rel="noopener noreferrer">{TRYOUT.venue}&#8288;&nbsp;↗</a></dd></div>
-      <div><dt>対象</dt><dd>{TRYOUT.target}</dd></div>
-    </dl>
     <div class="tr-hero__art tr-hero__art--narrow">
       <HeroPitch variant="narrow" />
     </div>
@@ -1426,50 +1421,17 @@ const faqs = [
     align-items: flex-start;
     gap: 18px;
   }
-  .tr-hero__info {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 1240px;
-    margin: 28px auto 0;
-    padding: 0 22px;
-    display: grid;
-    gap: 2px;
-    font-size: 0.8125rem;
-    line-height: 1.7;
-  }
-  .tr-hero__info > div {
-    display: flex;
-    gap: 12px;
-  }
-  @media (min-width: 1200px) {
-    .tr-hero__info .tr-venue {
-      white-space: nowrap;
-    }
-  }
-  .tr-hero__info dt {
-    flex: none;
-    opacity: 0.7;
-  }
-  .tr-hero__info dd {
-    margin: 0;
-  }
   .tr-hero__art--wide {
     display: none;
   }
   .tr-hero__art--narrow {
     flex: 1 0 clamp(180px, 28svh, 400px);
-    margin-top: 8px;
+    margin-top: 28px;
   }
 
   @media (min-width: 768px) {
     .tr-hero__inner {
       padding: 56px 48px 0;
-    }
-    .tr-hero__info {
-      padding: 0 48px;
-      display: flex;
-      gap: 6px 32px;
     }
     .tr-hero__lead {
       font-size: 1.125rem;
@@ -1514,15 +1476,6 @@ const faqs = [
     }
     .tr-hero__title {
       font-size: clamp(3rem, min(5.3cqw, 10cqh), 5.75rem);
-    }
-    /* 開催情報は左下にキャプションとして置く */
-    .tr-hero__info {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 22px;
-      margin: 0 auto;
-      justify-content: space-between;
     }
   }
 
